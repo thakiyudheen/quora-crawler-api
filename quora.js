@@ -235,15 +235,31 @@ async function ensureAuthenticated(page) {
   await autoFillLogin(page);
 
   const deadline = Date.now() + LOGIN_TIMEOUT_MS;
+  let nextReportAt = Date.now() + 30000;
   while (Date.now() < deadline) {
     if (!(await isLoginPage(page))) {
       logger.info('Signed in to Quora');
       await saveSession(page);
       return;
     }
+    if (Date.now() >= nextReportAt) {
+      logger.info(
+        {
+          url: page.url(),
+          title: await page.title().catch(() => ''),
+          memoryMb: memoryMb(),
+        },
+        'Still waiting for Quora sign-in'
+      );
+      nextReportAt = Date.now() + 30000;
+    }
     await sleep(2000);
   }
 
+  logger.error(
+    { url: page.url(), title: await page.title().catch(() => '') },
+    'Quora sign-in timed out'
+  );
   throw new QuoraAuthError(
     `Quora login unsuccessful, still on ${page.url()}. Check QUORA_EMAIL and QUORA_PASSWORD`
   );
