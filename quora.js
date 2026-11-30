@@ -22,6 +22,9 @@ const { isDryRun, isHeadless, requestJitter, sleep } = require('./utils');
 
 const logger = loggerFactory(SERVICE_NAME);
 
+// Resident memory of this process, used to spot OOM kills on small hosts.
+const memoryMb = () => Math.round(process.memoryUsage().rss / 1024 / 1024);
+
 puppeteer.use(StealthPlugin());
 
 const EMAIL_SELECTOR =
@@ -250,21 +253,35 @@ async function ensureAuthenticated(page) {
  * Opens a browser, restores the session and signs in. Call closeQuoraSession when done.
  */
 async function openQuoraSession({ headless = false } = {}) {
-  logger.info({ headless }, 'Launching Puppeteer for Quora');
+  const executablePath = await puppeteer.executablePath();
+  logger.info(
+    { headless, executablePath, memoryMb: memoryMb() },
+    'Launching Puppeteer for Quora'
+  );
   // A visible browser uses the real window size like a normal Chrome window.
   // Forcing a 1920x1080 viewport on it is what clipped and zoomed the page.
-  const browser = await puppeteer.launch({
-    headless,
-    defaultViewport: headless ? DEFAULT_VIEWPORT : null,
-    timeout: 60000,
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-gpu',
-      ...(headless ? [] : ['--start-maximized']),
-    ],
-  });
+  let browser;
+  try {
+    browser = await puppeteer.launch({
+      headless,
+      defaultViewport: headless ? DEFAULT_VIEWPORT : null,
+      timeout: 60000,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        ...(headless ? [] : ['--start-maximized']),
+      ],
+    });
+  } catch (err) {
+    logger.error(
+      { err: err.message, executablePath, memoryMb: memoryMb() },
+      'Puppeteer failed to launch Chrome'
+    );
+    throw err;
+  }
+  logger.info({ memoryMb: memoryMb() }, 'Chrome launched');
 
   try {
     const page = await browser.newPage();
