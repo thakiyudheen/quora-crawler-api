@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const fs = require('fs');
 const path = require('path');
-const loggerFactory = require('@jobbatical/jb-logger');
+const loggerFactory = require('./logger');
 const { SERVICE_NAME } = require('./constants');
 const {
   closeQuoraSession,

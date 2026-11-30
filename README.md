@@ -67,8 +67,9 @@ finished.
 
 ## Logging
 
-All logging uses `@jobbatical/jb-logger` with the service name
-`http-quora-questions-crawler`. There are no `console.*` calls. The log covers:
+All logging uses the local `logger.js` helper (JSON lines, Cloud Logging friendly) with the service name
+`http-quora-questions-crawler`. There are no `console.*` calls. `LOGS_ENABLED=false` silences output and
+`LOGS_LEVEL` sets the minimum level. The log covers:
 
 - session restore and save, and browser launch
 - Quora login detection and sign-in

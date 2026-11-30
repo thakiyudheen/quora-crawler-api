@@ -3,7 +3,7 @@ const path = require('path');
 const cheerio = require('cheerio');
 const puppeteer = require('puppeteer-extra');
 const StealthPlugin = require('puppeteer-extra-plugin-stealth');
-const loggerFactory = require('@jobbatical/jb-logger');
+const loggerFactory = require('./logger');
 const {
   CLOUDFLARE_WAIT_MS,
   MAX_QUESTIONS,

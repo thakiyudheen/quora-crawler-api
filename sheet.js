@@ -1,4 +1,4 @@
-const loggerFactory = require('@jobbatical/jb-logger');
+const loggerFactory = require('./logger');
 const { SERVICE_NAME } = require('./constants');
 
 const logger = loggerFactory(SERVICE_NAME);
