@@ -1,0 +1,30 @@
+{
+  "name": "http-quora-questions-crawler",
+  "version": "1.0.0",
+  "description": "Cloud Function that logs in to Quora, searches keywords and syncs question topics and URLs to Google Sheets",
+  "main": "index.js",
+  "author": "developers@jobbatical.com",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test:local": "node local.js",
+    "export:csv": "node exportRowsCsv.js",
+    "postinstall": "node node_modules/puppeteer/install.mjs",
+    "deploy:prod": "DEPLOYMENT_ENV=prod RESOURCE_NAME_PREFIX=prod bash _deployment/deploy.sh"
+  },
+  "dependencies": {
+    "@jobbatical/jb-logger": "^0.5.1",
+    "cheerio": "^1.2.0",
+    "express": "^5.3.0",
+    "puppeteer": "^25.13.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
+  },
+  "devDependencies": {
+    "dotenv": "^17.4.2"
+  }
+}

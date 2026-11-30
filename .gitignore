@@ -1,0 +1,10 @@
+node_modules
+.cache
+.env
+user_data
+.session
+*.csv
+*.json
+!package.json
+!package-lock.json
+.DS_Store
